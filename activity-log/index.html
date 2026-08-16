@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activity Log</title>
+<style>
+  html, body {
+    min-height: 100%;
+    margin: 0;
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #f8fafc;
+    display: flex;
+    justify-content: center;
+    padding: 4rem 1.5rem;
+    box-sizing: border-box;
+  }
+  main {
+    width: 100%;
+    max-width: 640px;
+  }
+  h1 {
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.5rem;
+  }
+  p.sub {
+    color: #94a3b8;
+    margin: 0 0 2.5rem;
+    font-size: 0.95rem;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid #334155;
+  }
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid #334155;
+    font-size: 0.95rem;
+  }
+  li .count {
+    color: #64748b;
+    font-variant-numeric: tabular-nums;
+  }
+  li .time {
+    color: #e2e8f0;
+    font-variant-numeric: tabular-nums;
+  }
+  #empty, #err {
+    color: #64748b;
+    padding: 1.5rem 0;
+  }
+  a.back {
+    display: inline-block;
+    margin-top: 2.5rem;
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+  a.back:hover { color: #f8fafc; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Session activity log</h1>
+  <p class="sub">One entry each time a Claude Code session starts on my machine.</p>
+  <ul id="list"></ul>
+  <p id="empty" style="display:none">No sessions logged yet.</p>
+  <p id="err" style="display:none">Couldn't load the log.</p>
+  <a class="back" href="../">&larr; back home</a>
+</main>
+<script>
+  fetch('log.json', { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (entries) {
+      var list = document.getElementById('list');
+      if (!entries || !entries.length) {
+        document.getElementById('empty').style.display = 'block';
+        return;
+      }
+      entries.slice().reverse().forEach(function (e, i) {
+        var li = document.createElement('li');
+        var count = document.createElement('span');
+        count.className = 'count';
+        count.textContent = '#' + (entries.length - i);
+        var time = document.createElement('span');
+        time.className = 'time';
+        var d = new Date(e.timestamp);
+        time.textContent = isNaN(d) ? e.timestamp : d.toLocaleString();
+        li.appendChild(count);
+        li.appendChild(time);
+        list.appendChild(li);
+      });
+    })
+    .catch(function () {
+      document.getElementById('err').style.display = 'block';
+    });
+</script>
+</body>
+</html>
